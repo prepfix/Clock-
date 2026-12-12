@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 #hint.on{opacity:1}
 body.dim #box{opacity:.35}
 body.mini #stage{justify-content:flex-end;align-items:flex-end;padding:0 4vw 4vh 0}
-body.mini #time{font-size:7vw;font-weight:700;letter-spacing:0;color:rgba(0,170,190,.25);-webkit-text-stroke:.22vw #19e3f0;paint-order:stroke fill}
+body.mini #time{font-size:5vw;font-weight:700;letter-spacing:0;color:rgba(0,170,190,.25);-webkit-text-stroke:.16vw #19e3f0;paint-order:stroke fill}
 body.mini #side,body.mini #date{display:none}
 body.mini #box{filter:drop-shadow(0 0 .4vw rgba(25,227,240,.35))}
 </style>
@@ -72,7 +72,7 @@ body.mini #box{filter:drop-shadow(0 0 .4vw rgba(25,227,240,.35))}
     save();tick();hint();
   });
   document.addEventListener("click",function(){s.h24=!s.h24;save();tick();hint();wake()});
-  if(location.hash==="#mini")document.body.classList.add("mini");tick();wake();hint();
+  document.body.classList.add("mini");tick();wake();hint();
   setInterval(tick,1000);
   setInterval(drift,60000);
 })();

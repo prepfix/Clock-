@@ -5,9 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Arrange files
+        run: |
+          mkdir -p app/src/main/java/com/tvclock app/src/main/res/drawable app/src/main/assets
+          cp app-build.gradle app/build.gradle
+          cp AndroidManifest.xml app/src/main/
+          cp MainActivity.java app/src/main/java/com/tvclock/
+          cp banner.xml app/src/main/res/drawable/
+          cp icon.xml app/src/main/res/drawable/
+          cp TV_Clock.html app/src/main/assets/
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
       - run: gradle assembleDebug
