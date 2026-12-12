@@ -1,6 +1,7 @@
 package com.tvclock;
 
 import android.app.Activity;
+import android.service.dreams.DreamService;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -29,5 +30,27 @@ public class MainActivity extends Activity {
         if (f) web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+
+    public static class ClockDream extends DreamService {
+        private WebView w;
+
+        @Override public void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            setInteractive(false);
+            setFullscreen(true);
+            w = new WebView(this);
+            w.setBackgroundColor(Color.BLACK);
+            WebSettings s = w.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            setContentView(w);
+            w.loadUrl("file:///android_asset/TV_Clock.html");
+        }
+
+        @Override public void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            if (w != null) { w.destroy(); w = null; }
+        }
     }
 }
