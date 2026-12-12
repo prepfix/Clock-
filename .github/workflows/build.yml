@@ -12,6 +12,7 @@ jobs:
           cp AndroidManifest.xml app/src/main/
           cp MainActivity.java app/src/main/java/com/tvclock/
           cp banner.xml app/src/main/res/drawable/
+          cp icon.xml app/src/main/res/drawable/
           cp TV_Clock.html app/src/main/assets/
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
