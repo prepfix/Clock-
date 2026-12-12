@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TV Clock</title>
+<meta name="claude:search" content="A full-screen digital clock for TVs. It shows a very large time, the date and seconds on a black background. It drifts slowly to prevent screen burn-in and has 12/24-hour and dim options. Similar to a bedside or ambient clock.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#000;--fg:#f2f2f2;--dim:#8a8a8a;--accent:#4fc3f7}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;cursor:none}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform 2s ease}
+#box{text-align:center;line-height:1;transition:opacity .5s}
+#time{font-size:32vw;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ampm{font-size:9vw;font-weight:500;color:var(--accent)}
+#sec{font-size:9vw;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+#date{font-size:6.5vw;font-weight:400;color:#bdbdbd;margin-top:2vw;line-height:1.1}
+.row{display:flex;align-items:center;justify-content:center;gap:1.5vw}
+#side{text-align:left;line-height:1.1}
+#hint{position:fixed;bottom:2vh;left:0;right:0;text-align:center;font-size:2vw;color:#555;opacity:0;transition:opacity .4s}
+#hint.on{opacity:1}
+body.dim #box{opacity:.35}
+body.mini #stage{justify-content:flex-end;align-items:flex-end;padding:0 4vw 4vh 0}
+body.mini #time{font-size:7vw;font-weight:700;letter-spacing:0;color:rgba(0,170,190,.25);-webkit-text-stroke:.22vw #19e3f0;paint-order:stroke fill}
+body.mini #side,body.mini #date{display:none}
+body.mini #box{filter:drop-shadow(0 0 .4vw rgba(25,227,240,.35))}
+</style>
+</head>
+<body>
+<div id="stage"><div id="box">
+  <div class="row"><span id="time">00:00</span><div id="side"><div id="ampm"></div><div id="sec"></div></div></div>
+  <div id="date"></div>
+</div></div>
+<div id="hint">OK: 12/24h &nbsp;•&nbsp; ▲ Dim &nbsp;•&nbsp; ▼ Seconds &nbsp;•&nbsp; ◀ Fullscreen &nbsp;•&nbsp; ▶ Corner clock</div>
+<script>
+(function(){
+  var s={h24:false,dim:false,sec:true};
+  try{var v=JSON.parse(localStorage.getItem("tvclock")||"{}");for(var k in v)s[k]=v[k];}catch(e){}
+  var $=function(i){return document.getElementById(i)};
+  function save(){try{localStorage.setItem("tvclock",JSON.stringify(s))}catch(e){}}
+  function pad(n){return n<10?"0"+n:""+n}
+  function tick(){
+    var d=new Date(),h=d.getHours(),ap="";
+    if(!s.h24){ap=h>=12?"PM":"AM";h=h%12||12}else h=pad(h);
+    var mini=document.body.classList.contains("mini");$("time").textContent=h+":"+pad(d.getMinutes())+(mini&&ap?" "+ap.toLowerCase():"");
+    $("ampm").textContent=ap;
+    $("sec").textContent=s.sec?pad(d.getSeconds()):"";
+    $("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    document.body.classList.toggle("dim",s.dim);
+  }
+  // Burn-in protection: drift a little every minute
+  function drift(){
+    var x=(Math.random()*6-3),y=(Math.random()*4-2);
+    $("stage").style.transform="translate("+x+"vw,"+y+"vh)";
+  }
+  function hint(){var h=$("hint");h.classList.add("on");clearTimeout(hint.t);hint.t=setTimeout(function(){h.classList.remove("on")},4000)}
+  function fs(){
+    var e=document.documentElement;
+    if(!document.fullscreenElement){(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e)}
+    else{(document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document)}
+  }
+  var lock=null;
+  function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){lock=l}).catch(function(){})}catch(e){}}
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
+  document.addEventListener("keydown",function(e){
+    var k=e.key;
+    if(k==="Enter"||k===" "){s.h24=!s.h24}
+    else if(k==="ArrowUp"){s.dim=!s.dim}
+    else if(k==="ArrowDown"){s.sec=!s.sec}
+    else if(k==="ArrowLeft"){fs()}else if(k==="ArrowRight"){document.body.classList.toggle("mini");location.hash=document.body.classList.contains("mini")?"mini":""}
+    else return;
+    save();tick();hint();
+  });
+  document.addEventListener("click",function(){s.h24=!s.h24;save();tick();hint();wake()});
+  if(location.hash==="#mini")document.body.classList.add("mini");tick();wake();hint();
+  setInterval(tick,1000);
+  setInterval(drift,60000);
+})();
+</script>
+</body>
+</html>
